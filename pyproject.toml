@@ -1,0 +1,63 @@
+[project]
+name = "crewai-plugin"
+version = "0.2.0"
+description = "A MeetStream tool for CrewAI that generates cited post-call recaps and follow-up drafts"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "crewai==1.15.28",
+    "fastapi>=0.120,<1",
+    "httpx>=0.28,<1",
+    "pydantic>=2.12,<3",
+    "python-dotenv>=1,<2",
+    "uvicorn>=0.38,<1",
+]
+
+[project.urls]
+Repository = "https://github.com/meetstream-ai/crewai-plugin"
+
+[project.scripts]
+crewai-plugin = "crewai_plugin.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+skip-excluded-dirs = true
+include = [
+    "/crewai_plugin/*.py",
+    "/crewai_plugin/fixtures/bot_detail.json",
+    "/crewai_plugin/fixtures/crew_responses.json",
+    "/crewai_plugin/fixtures/transcript-24c53938-6c67-4db1-b988-9a0ddf725e9c.json",
+    "/crewai_plugin/fixtures/webhook.json",
+]
+
+[tool.hatch.build.targets.wheel]
+dev-mode-dirs = ["."]
+
+[tool.hatch.build.targets.sdist.force-include]
+"QUICKSTART.md" = "QUICKSTART.md"
+
+[dependency-groups]
+dev = ["mypy>=1.15,<3", "pytest>=8,<10", "pytest-socket>=0.7,<1", "ruff>=0.14,<1"]
+
+[tool.pytest.ini_options]
+addopts = "--disable-socket --allow-unix-socket"
+testpaths = ["tests"]
+markers = ["live: opt-in MeetStream and Gemini tests"]
+
+[tool.ruff]
+extend-exclude = [".run"]
+target-version = "py312"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "ASYNC"]
+ignore = ["E501"]
+
+[tool.mypy]
+strict = true
+files = ["crewai_plugin", "scripts"]
